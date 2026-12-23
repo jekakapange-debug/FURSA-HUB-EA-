@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FURSA HUB EA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172554}
+header{background:#123b70;color:white;padding:25px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0}
+main{padding:18px;max-width:700px;margin:auto}
+.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{font-size:19px}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #cbd5e1;font-size:15px}
+button{background:#1265a8;color:white;border:0;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e0efff;padding:15px;border-radius:10px}
+.stat strong{font-size:22px;display:block;margin-top:8px}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>FURSA HUB EA</h1>
+<p>Airtime • Data • Business Platform</p>
+</header>
+<main>
+<div class="card">
+<h2>Karibu FURSA HUB EA</h2>
+<p>Huduma za mawasiliano Afrika Mashariki.</p>
+</div>
+
+<div class="card">
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="stat">Jumla ya oda<strong>0</strong></div>
+<div class="stat">Mauzo<strong>TSh 0</strong></div>
+<div class="stat">Faida<strong>TSh 0</strong></div>
+<div class="stat">Oda zinazosubiri<strong>0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Nunua Airtime au Data</h2>
+<form id="orderForm">
+<label>Chagua mtandao</label>
+<select id="network" required>
+<option value="">Chagua mtandao</option>
+<option>Airtel</option>
+<option>Halotel</option>
+<option>TTCL</option>
+<option>Vodacom</option>
+<option>Yas</option>
+</select>
+
+<label>Aina ya huduma</label>
+<select id="type" required>
+<option value="">Chagua huduma</option>
+<option>Airtime</option>
+<option>Data</option>
+</select>
+
+<label>Namba ya simu</label>
+<input id="phone" type="tel" placeholder="07XXXXXXXX" required>
+
+<label>Kiasi (TSh)</label>
+<input id="amount" type="number" min="1" placeholder="Weka kiasi" required>
+
+<button type="submit">Endelea</button>
+</form>
+<p id="message"></p>
+</div>
+</main>
+<footer>© 2026 FURSA HUB EA</footer>
+<script>
+document.getElementById("orderForm").addEventListener("submit",function(e){
+e.preventDefault();
+document.getElementById("message").textContent=
+"Ombi limeandaliwa. Mfumo wa malipo na kutuma huduma bado unaandaliwa.";
+});
+</script>
+</body>
+</html>
