@@ -49,8 +49,8 @@ button{background:#1265a8;color:white;border:0;font-weight:bold}
 </div>
 </main>
 <script>
-const SUPABASE_URL = "WEKA_PROJECT_URL_HAPA";
-const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_HAPA";
+const SUPABASE_URL = "WEKA_PROJECT_URL_HAPA";_KnPNNKmEeTf3Sl38OrVd7w_bXbqEWHq
+const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_HAPA";J-8TbvHKx2pCXQMDp2A_BSVZQhTH
 
 const db = window.supabase.createClient(
 SUPABASE_URL,
