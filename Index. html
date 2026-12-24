@@ -3,23 +3,17 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FURSA HUB EA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172554}
-header{background:#123b70;color:white;padding:25px 18px}
-header h1{margin:0;font-size:25px}
-header p{margin:7px 0 0}
-main{padding:18px;max-width:700px;margin:auto}
-.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
-h2{font-size:19px}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #cbd5e1;font-size:15px}
+body{font-family:Arial;background:#eef2f7;margin:0;color:#172554}
+header{background:#123b70;color:white;padding:22px;text-align:center}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:white;padding:18px;margin:14px 0;border-radius:12px}
+input,select,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px}
 button{background:#1265a8;color:white;border:0;font-weight:bold}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#e0efff;padding:15px;border-radius:10px}
-.stat strong{font-size:22px;display:block;margin-top:8px}
-footer{text-align:center;padding:20px;color:#64748b}
+#message{font-weight:bold}
 </style>
 </head>
 <body>
@@ -29,24 +23,9 @@ footer{text-align:center;padding:20px;color:#64748b}
 </header>
 <main>
 <div class="card">
-<h2>Karibu FURSA HUB EA</h2>
-<p>Huduma za mawasiliano Afrika Mashariki.</p>
-</div>
-
-<div class="card">
-<h2>Dashboard</h2>
-<div class="stats">
-<div class="stat">Jumla ya oda<strong>0</strong></div>
-<div class="stat">Mauzo<strong>TSh 0</strong></div>
-<div class="stat">Faida<strong>TSh 0</strong></div>
-<div class="stat">Oda zinazosubiri<strong>0</strong></div>
-</div>
-</div>
-
-<div class="card">
 <h2>Nunua Airtime au Data</h2>
 <form id="orderForm">
-<label>Chagua mtandao</label>
+<label>Mtandao</label>
 <select id="network" required>
 <option value="">Chagua mtandao</option>
 <option>Airtel</option>
@@ -55,31 +34,78 @@ footer{text-align:center;padding:20px;color:#64748b}
 <option>Vodacom</option>
 <option>Yas</option>
 </select>
-
-<label>Aina ya huduma</label>
+<label>Huduma</label>
 <select id="type" required>
-<option value="">Chagua huduma</option>
-<option>Airtime</option>
-<option>Data</option>
+<option value="AIRTIME">Airtime</option>
+<option value="DATA">Data</option>
 </select>
-
 <label>Namba ya simu</label>
 <input id="phone" type="tel" placeholder="07XXXXXXXX" required>
-
 <label>Kiasi (TSh)</label>
-<input id="amount" type="number" min="1" placeholder="Weka kiasi" required>
-
-<button type="submit">Endelea</button>
+<input id="amount" type="number" min="1" required>
+<button type="submit">Tuma Oda</button>
 </form>
 <p id="message"></p>
 </div>
 </main>
-<footer>© 2026 FURSA HUB EA</footer>
 <script>
-document.getElementById("orderForm").addEventListener("submit",function(e){
+const SUPABASE_URL = "WEKA_PROJECT_URL_HAPA";
+const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_HAPA";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+document.getElementById("orderForm").addEventListener("submit", async function(e){
 e.preventDefault();
-document.getElementById("message").textContent=
-"Ombi limeandaliwa. Mfumo wa malipo na kutuma huduma bado unaandaliwa.";
+
+const message = document.getElementById("message");
+message.textContent = "Inatuma oda...";
+
+const networkName = document.getElementById("network").value;
+const type = document.getElementById("type").value;
+const phone = document.getElementById("phone").value.trim();
+const amount = Number(document.getElementById("amount").value);
+
+try {
+const {data: network, error: networkError} = await db
+.from("networks")
+.select("id")
+.ilike("network_name", networkName)
+.limit(1)
+.maybeSingle();
+
+if(networkError) throw networkError;
+if(!network) throw new Error("Mtandao haujapatikana kwenye database.");
+
+const {data: product, error: productError} = await db
+.from("products")
+.select("id")
+.eq("network_id", network.id)
+.eq("product_type", type)
+.eq("active", true)
+.limit(1)
+.maybeSingle();
+
+if(productError) throw productError;
+if(!product) throw new Error("Bidhaa ya huduma hii haijapatikana.");
+
+const {error} = await db.from("orders").insert([{
+phone_number: phone,
+product_id: product.id,
+amount: amount,
+status: "PENDING"
+}]);
+
+if(error) throw error;
+
+message.textContent = "Oda imehifadhiwa kikamilifu!";
+this.reset();
+
+} catch(error) {
+message.textContent = "Hitilafu: " + error.message;
+}
 });
 </script>
 </body>
