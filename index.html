@@ -72,7 +72,7 @@ try {
 const {data: network, error: networkError} = await db
 .from("networks")
 .select("id")
-.ilike("network_name", networkName)
+.ilike("name", networkName)
 .limit(1)
 .maybeSingle();
 
