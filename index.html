@@ -49,12 +49,13 @@ button{background:#1265a8;color:white;border:0;font-weight:bold}
 </div>
 </main>
 <script>
-const SUPABASE_URL = "WEKA_PROJECT_URL_HAPA";_KnPNNKmEeTf3Sl38OrVd7w_bXbqEWHq
-const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_HAPA"sb_publishable_hh-J-8TbvHKx2pCXQMDp2A_BSVZQhTH
+const SUPABASE_URL = "WEKA_PROJECT_URL_YAKO";_KnPNNKmEeTf3Sl38OrVd7w_bXbqEWHq
+const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_YAKO";sb_publishable_hh-J-8TbvHKx2pCXQMDp2A_BSVZQhTH
+
 
 const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 document.getElementById("orderForm").addEventListener("submit", async function(e){
@@ -91,16 +92,26 @@ const {data: product, error: productError} = await db
 if(productError) throw productError;
 if(!product) throw new Error("Bidhaa ya huduma hii haijapatikana.");
 
-const {error} = await db.from("orders").insert([{
-phone_number: phone,
-product_id: product.id,
-amount: amount,
-status: "PENDING"
-}]);
+const {data: savedOrder, error} = await db
+.from("orders")
+.insert([{
+  phone_number: phone,
+  product_id: product.id,
+  amount: amount,
+  status: "PENDING"
+}])
+.select()
+.single();
 
 if(error) throw error;
 
+if(!savedOrder) {
+  throw new Error("Oda haijathibitishwa kuhifadhiwa.");
+}
+
 message.textContent = "Oda imehifadhiwa kikamilifu!";
+
+this.reset();
 
 } catch(error) {
 message.textContent = "Hitilafu: " + error.message;
