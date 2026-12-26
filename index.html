@@ -5,118 +5,311 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FURSA HUB EA</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{font-family:Arial;background:#eef2f7;margin:0;color:#172554}
-header{background:#123b70;color:white;padding:22px;text-align:center}
-main{max-width:650px;margin:auto;padding:15px}
-.card{background:white;padding:18px;margin:14px 0;border-radius:12px}
-input,select,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px}
-button{background:#1265a8;color:white;border:0;font-weight:bold}
-#message{font-weight:bold}
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  color: #172554;
+}
+
+header {
+  background: #123b70;
+  color: white;
+  padding: 24px 15px;
+  text-align: center;
+}
+
+header h1 { margin: 0; }
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0001;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+button {
+  background: #1265a8;
+  color: white;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #777;
+  cursor: wait;
+}
+
+#message {
+  font-weight: bold;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.success { color: green; }
+.error { color: red; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>FURSA HUB EA</h1>
 <p>Airtime • Data • Business Platform</p>
 </header>
+
 <main>
+
 <div class="card">
 <h2>Nunua Airtime au Data</h2>
+
 <form id="orderForm">
+
 <label>Mtandao</label>
 <select id="network" required>
 <option value="">Chagua mtandao</option>
-<option>Airtel</option>
-<option>Halotel</option>
-<option>TTCL</option>
-<option>Vodacom</option>
-<option>Yas</option>
+<option value="Airtel">Airtel</option>
+<option value="Halotel">Halotel</option>
+<option value="TTCL">TTCL</option>
+<option value="Vodacom">Vodacom</option>
+<option value="Yas">Yas</option>
 </select>
+
 <label>Huduma</label>
 <select id="type" required>
 <option value="AIRTIME">Airtime</option>
 <option value="DATA">Data</option>
 </select>
+
 <label>Namba ya simu</label>
-<input id="phone" type="tel" placeholder="07XXXXXXXX" required>
+<input
+id="phone"
+type="tel"
+placeholder="07XXXXXXXX"
+inputmode="numeric"
+maxlength="10"
+required
+>
+
 <label>Kiasi (TSh)</label>
-<input id="amount" type="number" min="1" required>
-<button type="submit">Tuma Oda</button>
+<input
+id="amount"
+type="number"
+min="1"
+step="1"
+placeholder="Mfano 1000"
+required
+>
+
+<button id="submitBtn" type="submit">
+TUMA ODA
+</button>
+
 </form>
-<p id="message"></p>
+
+<p id="message" role="status" aria-live="polite"></p>
+
 </div>
+
 </main>
+
+<footer>
+FURSA HUB EA © 2026
+</footer>
+
 <script>
-const SUPABASE_URL = "_KnPNNKmEeTf3Sl38OrVd7w_bXbqEWHq";
-const SUPABASE_KEY = "sb_publishable_hh-J-8TbvHKx2pCXQMDp2A_BSVZQhTH";
 
+// 1. SUPABASE CONNECTION
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-document.getElementById("orderForm").addEventListener("submit", async function(e){
-e.preventDefault();
+const SUPABASE_URL = "WEKA_PROJECT_URL_YAKO";
+const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_YAKO";
 
 const message = document.getElementById("message");
-message.textContent = "Inatuma oda...";
+const form = document.getElementById("orderForm");
+const submitBtn = document.getElementById("submitBtn");
 
-const networkName = document.getElementById("network").value;
-const type = document.getElementById("type").value;
-const phone = document.getElementById("phone").value.trim();
-const amount = Number(document.getElementById("amount").value);
+let db = null;
 
 try {
-const {data: network, error: networkError} = await db
-.from("networks")
-.select("id")
-.ilike("name", networkName)
-.limit(1)
-.maybeSingle();
+  if (!window.supabase) {
+    throw new Error("Supabase library haijapakia.");
+  }
 
-if(networkError) throw networkError;
-if(!network) throw new Error("Mtandao haujapatikana kwenye database.");
+  if (
+    SUPABASE_URL.includes("WEKA_") ||
+    SUPABASE_KEY.includes("WEKA_")
+  ) {
+    throw new Error("Weka Project URL na Publishable Key.");
+  }
 
-const {data: product, error: productError} = await db
-.from("products")
-.select("id")
-.eq("network_id", network.id)
-.eq("product_type", type)
-.eq("active", true)
-.limit(1)
-.maybeSingle();
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
-if(productError) throw productError;
-if(!product) throw new Error("Bidhaa ya huduma hii haijapatikana.");
-
-const {data: savedOrder, error} = await db
-.from("orders")
-.insert([{
-  phone_number: phone,
-  product_id: product.id,
-  amount: amount,
-  status: "PENDING"
-}])
-.select()
-.single();
-
-if(error) throw error;
-
-if(!savedOrder) {
-  throw new Error("Oda haijathibitishwa kuhifadhiwa.");
+} catch (error) {
+  message.className = "error";
+  message.textContent = "Muunganisho: " + error.message;
 }
 
-message.textContent = "Oda imehifadhiwa kikamilifu!";
 
-this.reset();
+// 2. ORDER SUBMISSION
 
-} catch(error) {
-message.textContent = "Hitilafu: " + error.message;
-}
+form.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (!db) {
+    message.className = "error";
+    message.textContent = "Supabase haijaunganishwa.";
+    return;
+  }
+
+  const networkName =
+    document.getElementById("network").value;
+
+  const type =
+    document.getElementById("type").value;
+
+  const phone =
+    document.getElementById("phone").value.trim();
+
+  const amount =
+    Number(document.getElementById("amount").value);
+
+  if (!/^0[67][0-9]{8}$/.test(phone)) {
+    message.className = "error";
+    message.textContent =
+      "Weka namba sahihi ya simu yenye tarakimu 10.";
+    return;
+  }
+
+  if (!Number.isInteger(amount) || amount <= 0) {
+    message.className = "error";
+    message.textContent = "Weka kiasi sahihi cha fedha.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "INATUMA ODA...";
+
+  message.className = "";
+  message.textContent = "Tafadhali subiri...";
+
+  try {
+
+    // 3. FIND NETWORK
+
+    const {data: network, error: networkError} =
+      await db
+        .from("networks")
+        .select("id")
+        .ilike("name", networkName)
+        .limit(1)
+        .maybeSingle();
+
+    if (networkError) throw networkError;
+
+    if (!network) {
+      throw new Error(
+        "Mtandao haujapatikana kwenye database."
+      );
+    }
+
+
+    // 4. FIND PRODUCT
+
+    const {data: product, error: productError} =
+      await db
+        .from("products")
+        .select("id")
+        .eq("network_id", network.id)
+        .eq("product_type", type)
+        .eq("active", true)
+        .limit(1)
+        .maybeSingle();
+
+    if (productError) throw productError;
+
+    if (!product) {
+      throw new Error(
+        "Bidhaa ya huduma hii haijapatikana."
+      );
+    }
+
+
+    // 5. SAVE ORDER
+
+    const {error: orderError} =
+      await db
+        .from("orders")
+        .insert([{
+          phone_number: phone,
+          product_id: product.id,
+          amount: amount,
+          status: "PENDING"
+        }]);
+
+    if (orderError) throw orderError;
+
+
+    // 6. SUCCESS
+
+    message.className = "success";
+    message.textContent =
+      "Oda imehifadhiwa kikamilifu!";
+
+    form.reset();
+
+  } catch (error) {
+
+    console.error("ORDER ERROR:", error);
+
+    message.className = "error";
+    message.textContent =
+      "Hitilafu: " +
+      (error.message || "Tatizo halijajulikana.");
+
+  } finally {
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "TUMA ODA";
+
+  }
+
 });
+
 </script>
+
 </body>
 </html>
+
