@@ -147,14 +147,10 @@ FURSA HUB EA © 2026
 
 <script>
 
-// 1. SUPABASE CONNECTION
+// // 1. SUPABASE CONNECTION
 const SUPABASE_URL = "_KnPNNKmEeTf3Sl38OrVd7w_bXbqEWHq";
 const SUPABASE_KEY = "_hh-J-8TbvHKx2pCXQMDp2A_BSVZQhTH";
-const message = document.getElementById("message");
-const form = document.getElementById("orderForm");
-const submitBtn = document.getElementById("submitBtn");
 
-let db = null;
 const message = document.getElementById("message");
 const form = document.getElementById("orderForm");
 const submitBtn = document.getElementById("submitBtn");
@@ -166,23 +162,18 @@ try {
     throw new Error("Supabase library haijapakia.");
   }
 
-  if (
-    SUPABASE_URL.includes("WEKA_") ||
-    SUPABASE_KEY.includes("WEKA_")
-  ) {
-    throw new Error("Weka Project URL na Publishable Key.");
-  }
-
   db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
 
+  message.className = "success";
+  message.textContent = "Supabase imeunganishwa.";
+
 } catch (error) {
   message.className = "error";
-  message.textContent = "Muunganisho: " + error.message;
+  message.textContent = "Hitilafu: " + error.message;
 }
-
 
 // 2. ORDER SUBMISSION
 form.addEventListener("submit", async function(e) {
