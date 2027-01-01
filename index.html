@@ -165,7 +165,16 @@ try {
   db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
-  );
+  );db.from("orders")
+  .select("*")
+  .limit(1)
+  .then(({ data, error }) => {
+    if (error) {
+      message.textContent = "Hitilafu ya database: " + error.message;
+    } else {
+      message.textContent = "Supabase imeunganishwa vizuri!";
+    }
+  });
 
   message.className = "success";
   message.textContent = "Supabase imeunganishwa.";
